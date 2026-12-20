@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шар предсказаний</title>
+<meta name="claude:search" content="Интерактивный новогодний экран «Шар предсказаний»: снежный шар с белкой в кресле-качалке стоит на столе у ёлки. Человек нажимает «Встряхнуть», внутри поднимается метель, шар переезжает влево, и появляется карточка с предсказанием на 2027 год. Есть снег и музыка.">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="description" content="Встряхни снежный шар с белкой и узнай, что ждёт тебя в 2027 году.">
+<meta name="theme-color" content="#1a0f0c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Шар предсказаний на 2027">
+<meta property="og:description" content="Встряхни снежный шар и узнай, что тебя ждёт">
+<meta property="og:url" content="https://a7778440006-web.github.io/magic/ball/">
+<meta property="og:image" content="https://a7778440006-web.github.io/magic/ball/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--cream:#FFF3D6;--gold:#F6CF7E;--ink:#3A2112;--goldfill:linear-gradient(#FFF4D2,#F6CF7E 55%,#DD9E45)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0f0c;color:var(--cream);font-family:Philosopher,Georgia,serif;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+
+/* Комната */
+#room{position:fixed;inset:0;background:linear-gradient(rgb(20 11 12/.82),rgb(20 11 12/.3) 30%,rgb(20 11 12/.08) 55%,rgb(20 11 12/.72)),url(room.jpg) 50% 50%/cover}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .8s}
+#snow.off{opacity:0}
+
+#view{position:fixed;inset:0;overflow:hidden}
+/* Сцена: координаты макета, масштаб задаёт скрипт */
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden}
+#stage.ready{visibility:visible}
+#stage>*{position:absolute}
+h1{margin:0;left:0;right:0;text-align:center;font:400 160px/.88 Ponomar,Philosopher,serif;white-space:nowrap;pointer-events:none;
+  filter:drop-shadow(0 6px 7px rgb(5 10 24/.6)) drop-shadow(0 0 24px rgb(255 184 77/.45))}
+h1 span{display:inline-block;padding:.16em .1em .3em;margin:-.16em -.1em -.3em;background:linear-gradient(#FFF4D2 12%,#F6CF7E 50%,#DD9E45 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Шар вместе со светом и тенью */
+#globe{left:0;top:0;width:716px;height:716px;transform-origin:0 0;will-change:transform}
+#globe>*{position:absolute}
+#light{left:-62px;top:-30px;width:840px;height:780px;border-radius:50%;background:radial-gradient(closest-side,rgb(255 182 92/.34),transparent)}
+#soft{left:-72px;top:560px;width:860px;height:210px;background:radial-gradient(closest-side,rgb(10 5 4/.85),rgb(10 5 4/.4) 60%,transparent)}
+#hard{left:88px;top:626px;width:540px;height:74px;background:radial-gradient(closest-side,rgb(5 2 2/.95) 70%,transparent)}
+#lift{inset:0}
+#lift>*{position:absolute;inset:0;width:100%;height:100%}
+#hit{border-radius:50%;inset:30px 90px!important;width:auto!important;height:auto!important}
+
+/* Кнопки */
+.cta{height:85px;padding:0 48px 5px;border-radius:48px;background:var(--goldfill);color:var(--ink);font-size:48px;line-height:1;white-space:nowrap;
+  box-shadow:inset 0 0 0 1.5px rgb(255 248 228/.9),0 0 40px rgb(255 184 77/.5),0 10px 24px rgb(5 10 24/.45);transition:filter .2s,scale .2s}
+.cta:hover{filter:brightness(1.07);scale:1.03}
+.cta:active{scale:.97}
+#start{display:flex;align-items:center;transition:opacity .45s,translate .45s}
+#badge{position:absolute;left:-154px;top:-50px;width:184px;height:184px;pointer-events:none;filter:drop-shadow(0 8px 10px rgb(5 10 24/.5))}
+#badge>svg{position:absolute;inset:0;animation:turn 40s linear infinite}
+#badge p{position:absolute;inset:0;margin:0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;font-size:26px;line-height:1;rotate:-8deg}
+@keyframes turn{to{rotate:360deg}}
+
+/* Предсказание */
+#card{width:673px;min-height:375px;padding:42px 44px 50px;border-radius:28px;border:2px solid #D9A24A;background:linear-gradient(#FFF8E6,#F3DDB0);color:var(--ink);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:20px;rotate:-2deg;box-shadow:0 0 60px rgb(255 184 77/.4),0 16px 36px rgb(5 10 24/.5);transition:opacity .5s,translate .8s cubic-bezier(.2,1.25,.4,1),rotate .8s cubic-bezier(.2,1.2,.4,1)}
+#num{margin:0;font-size:24px;color:#A1341F}
+#text{margin:auto 0;font-size:72px;line-height:1.08;text-wrap:balance}
+#after{display:flex;gap:22px;transition:opacity .4s,translate .5s}
+.ic{width:85px;height:85px;border-radius:50%;display:grid;place-items:center;color:var(--cream);background:rgb(30 18 14/.72);box-shadow:inset 0 0 0 2px rgb(246 207 126/.8),0 10px 24px rgb(5 10 24/.4);transition:background .2s,scale .2s}
+.ic:hover{background:rgb(70 42 26/.85)}.ic:active{scale:.94}
+.ic svg{width:44%}
+.tall .ic{width:108px;height:108px}
+.tall .cta{height:108px;font-size:54px;border-radius:54px}
+.tall #badge{top:-38px}
+#shake[data-wait]{filter:saturate(.7)}
+.hide{opacity:0!important;pointer-events:none;visibility:hidden;transition-behavior:allow-discrete}
+#card.hide{translate:-120px 60px;rotate:-9deg;transition:opacity .35s,translate .4s ease-in,rotate .4s,visibility 0s .4s}
+#start.hide,#after.hide{translate:0 30px;transition:opacity .35s,translate .35s,visibility 0s .35s}
+
+/* Снег и музыка */
+#side{position:fixed;right:max(16px,2.5vw);bottom:max(16px,4.4vh);display:grid;gap:14px;z-index:3}
+#side button{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgb(30 18 14/.6);box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.75);transition:background .2s,color .2s}
+#side button:hover{background:rgb(70 42 26/.8)}
+#side button[aria-pressed=false]{color:rgb(255 243 214/.6);box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.35)}
+#side button[aria-pressed=false] .on{display:none}
+#side button[aria-pressed=true] .offm{display:none}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Подсказка и картинка на весь экран (для браузеров внутри соцсетей) */
+#toast{position:fixed;left:50%;top:16px;translate:-50% -12px;padding:12px 22px;border-radius:24px;background:#2b1a14;color:var(--cream);font-size:17px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:5;box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.5),0 10px 30px rgb(0 0 0/.5)}
+#toast.on{opacity:1;translate:-50% 0}
+dialog{border:0;padding:0;margin:auto;background:none;color:var(--cream);text-align:center;font-size:17px}
+dialog::backdrop{background:rgb(14 7 5/.88)}
+dialog img{display:block;height:min(80dvh,160vw);aspect-ratio:9/16;border-radius:18px;margin-bottom:14px;-webkit-touch-callout:default}
+@media(max-aspect-ratio:3/2){#side{grid-auto-flow:column}}
+@media(max-width:700px){#side{gap:10px;bottom:14px}#side button{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){#badge>svg{animation:none}#card,#start,#after{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<div id="room"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div id="view"><main id="stage">
+  <h1 id="title" aria-label="Шар предсказаний"></h1>
+  <div id="globe">
+    <div id="light"></div><div id="soft"></div><div id="hard"></div>
+    <div id="lift">
+      <img id="poster" src="globe.webp" alt="Снежный шар: белка в колпаке сидит в кресле-качалке у ёлки">
+      <canvas id="film" width="1080" height="1080" aria-hidden="true"></canvas>
+      <button id="hit" aria-label="Встряхнуть шар" tabindex="-1"></button>
+    </div>
+  </div>
+  <div id="start">
+    <button class="cta" id="shake">Встряхнуть</button>
+    <div id="badge"><svg viewBox="0 0 184 184" id="seal"></svg><p>Узнай<br>свой 2027<svg width="30" height="30" viewBox="0 0 24 24" style="color:#F6CF7E"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></p></div>
+  </div>
+  <section id="card" class="hide" aria-live="polite"><p id="num"></p><p id="text"></p></section>
+  <div id="after" class="hide"><button class="cta" id="again">Ещё раз</button>
+    <button class="ic" id="save" aria-label="Сохранить картинку" title="Сохранить картинку"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button>
+    <button class="ic" id="share" aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg></button></div>
+</main></div>
+
+<div id="side">
+  <button id="bSnow" aria-pressed="true" aria-label="Снег" title="Снег"><svg width="28" height="28" viewBox="0 0 24 24"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg></button>
+  <button id="bSound" aria-pressed="false" aria-label="Музыка" title="Музыка"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><g class="on"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></g><g class="offm"><path d="m16 9 6 6"/><path d="m22 9-6 6"/></g></svg></button>
+</div>
+
+<div id="toast" role="status"></div>
+<dialog id="dlg"><img id="pic" alt="Карточка с предсказанием">Удержи картинку, чтобы сохранить</dialog>
+
+<script>
+{
+/* ---------- Тексты предсказаний: правьте здесь ---------- */
+const FATES=[
+"Идея из заметок наконец станет проектом",
+"Тебя ждёт встреча, после которой всё закрутится",
+"Самое смелое «да» окажется самым верным",
+"Отпуск случится раньше, чем кажется",
+"Старый друг напишет с хорошей новостью",
+"Найдётся то, что давно искали. И не только ключи",
+"Деньги придут оттуда, откуда не ждали",
+"Твоё хобби кому-то очень понадобится",
+"Один билет изменит планы на весь год",
+"Весной станет легко то, что сейчас сложно",
+"Кто-то уже готовит тебе приятный сюрприз",
+"Год научит отдыхать без чувства вины",
+"Новый город покажется родным",
+"Случайный разговор откроет нужную дверь",
+"Мечта подвинется с «когда-нибудь» на «в мае»",
+"В доме станет больше смеха и печенья",
+"Тебя похвалят за то, чем ты гордишься втайне",
+"Получится с первого раза. Ну, почти",
+"Любовь найдётся раньше, чем второй носок",
+"Чашка какао решит больше, чем совещание",
+"Какао в этом году будет на двоих",
+"Твой человек уже ближе, чем кажется",
+"Кто-то уже улыбается, думая о тебе",
+"Любовь придёт. Возможно, с пиццей",
+"Лучшая фотография года получится случайно",
+"Смелое письмо получит быстрый ответ",
+"Дело, которое пугало, займёт пятнадцать минут",
+"Ты скажешь «нет» и ничего не рухнет",
+"Выходные станут длиннее, а списки дел короче",
+"Новое увлечение начнётся с одного видео",
+"Удача придёт в самой неудобной обуви",
+"Летом будет вечер, который запомнится навсегда",
+"Чужой совет не пригодится. Свой сработает",
+"Тебе скажут «спасибо» за давно забытое доброе дело",
+"То, что казалось концом, окажется антрактом",
+"Год начнётся с мандарина и закончится победой"].map(t=>t.replace(/(?<![а-яё-])([а-яё]{1,2}) /gi,"$1\u00a0"));   // короткие слова не висят в конце строки
+
+/* ---------- Где что стоит (пиксели макета) ---------- */
+const WIDE={w:1920,h:1080,title:["Шар предсказаний"],ty:70,fs:160,
+  start:{x:602,y:164,s:1},moved:{x:252,y:220,s:1},btn:[784,840],card:[947,342],cw:673,again:[1290,765]};
+const $=i=>document.getElementById(i),stage=$("stage"),globe=$("globe"),lift=$("lift"),root=document.documentElement;
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let L=WIDE,moved=false,busy=false,run=0;
+
+function layout(){
+  const W=innerWidth,H=innerHeight,tall=W/H<.72;let k,ox,oy;
+  stage.classList.toggle("tall",tall);
+  if(tall){
+    // телефон: заголовок в две строки, шар остаётся на столе, карточка над ним
+    k=W/900;const h=H/k,base=h*.775,s=Math.min(1.16,(base-330)/716),b=h*.775,m=Math.min(.86,(b-770)/660);
+    L={w:900,h,title:["Шар","предсказаний"],ty:44,fs:138,
+      start:{x:450-356*s,y:base-680*s,s},moved:{x:330-356*m,y:b-680*m,s:m},btn:[330,base+26],card:[113,345],cw:673,again:[450,b+24]};
+    if(m<.45)L.moved={...L.moved,s:.45,x:330-160,y:b-306};
+    ox=0;oy=0;
+  }else if(H<500){
+    // телефон на боку: без заголовка, зато кнопки крупнее
+    k=Math.min(W/1400,H/800);ox=W/2-960*k;oy=(H-800*k)/2-150*k;L={...WIDE,title:[""]};
+  }else{
+    k=Math.min(W/1400,H/1080);ox=W/2-960*k;
+    oy=Math.max(H/2-540*k,H*.78-842*k);oy=Math.min(oy,H-960*k);
+    L={...WIDE,ty:WIDE.ty-Math.max(0,oy/k)*.6};
+  }
+  stage.style.cssText=`width:${L.w}px;height:${L.h}px;transform:translate(${ox}px,${oy}px) scale(${k})`;
+  $("title").innerHTML=L.title.map(t=>`<span aria-hidden="true">${t}</span>`).join("<br>");
+  $("title").style.cssText=`top:${L.ty}px;font-size:${L.fs}px`;
+  $("start").style.cssText=`left:${L.btn[0]}px;top:${L.btn[1]}px`;
+  $("card").style.cssText=`left:${L.card[0]}px;top:${L.card[1]}px;width:${L.cw}px`;
+  const a=$("after");a.style.left=L.again[0]-a.offsetWidth/2+"px";a.style.top=L.again[1]+"px";
+  place();
+}
+const pos=p=>`translate(${p.x}px,${p.y}px) scale(${p.s})`;
+const place=()=>{globe.style.transform=pos(moved?L.moved:L.start)};
+
+/* ---------- Видео с прозрачностью: сверху цвет, снизу маска, склейка в WebGL ---------- */
+const film=$("film"),gl=film.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false});
+const clips={};let cur=null,old=null,mixFrom=0,mixMs=420,next=null,draw=()=>{};
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 u;uniform sampler2D A,B;uniform float m;
+    vec4 f(sampler2D t){float y=1.-u.y;float a=texture2D(t,vec2(u.x,.5+clamp(y,.001,.999)*.5)).r;a=clamp((a-.02)/.96,0.,1.);
+      return vec4(min(texture2D(t,vec2(u.x,clamp(y,.001,.999)*.5)).rgb,vec3(a)),a);}
+    void main(){gl_FragColor=mix(f(B),f(A),m);}`));
+  gl.linkProgram(P);gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,"p");gl.vertexAttribPointer(gl.getAttribLocation(P,"p"),2,gl.FLOAT,false,0,0);
+  const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+  const T=[tex(),tex()],um=gl.getUniformLocation(P,"m");
+  gl.uniform1i(gl.getUniformLocation(P,"A"),0);gl.uniform1i(gl.getUniformLocation(P,"B"),1);
+  const up=(u,v)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,T[u]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v)};
+  let shown=false;
+  draw=t=>{
+    if(!cur||cur.readyState<2)return;
+    const m=old?Math.min(1,(t-mixFrom)/mixMs):1;
+    up(0,cur);if(old)up(1,old);
+    gl.uniform1f(um,m);gl.drawArrays(gl.TRIANGLES,0,3);
+    if(m===1&&old){old.pause();old.currentTime=0;old=null}
+    if(!shown){shown=true;$("poster").style.opacity=0}
+  };
+}
+async function load(n){
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
+  const small=Math.min(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)<=900;   // телефону хватает лёгкой версии
+  const ext=v.canPlayType('video/mp4; codecs="avc1.640032"')?"mp4":"webm";
+  const r=await fetch(n+(small?"-s.":".")+ext);if(!r.ok)throw Error(n);
+  v.src=URL.createObjectURL(await r.blob());
+  await new Promise((y,f)=>{v.onloadeddata=y;v.onerror=f;v.load()});
+  const w=v.cloneNode();w.muted=true;w.playsInline=true;w.preload="auto";w.load();v.twin=w;w.twin=v;
+  return clips[n]=v;
+}
+let seq=0;
+function play(n,then,mix){
+  const v=clips[n]===cur?cur:clips[n];if(!v)return;
+  // та же запись не может смешаться сама с собой, поэтому у каждой есть двойник
+  const c=cur===v?v.twin:v;
+  if(film.width!==c.videoWidth&&c.videoWidth&&gl){film.width=film.height=c.videoWidth;gl.viewport(0,0,film.width,film.height)}
+  next=null;const my=++seq;                    // следующий клип назначаем, только когда этот реально пошёл
+  const go=()=>{if(my!==seq)return;next=then;if(old&&old!==c)old.pause();old=cur&&cur!==c?cur:null;cur=c;mixFrom=performance.now();mixMs=mix;};
+  if(c.currentTime)c.currentTime=0;const p=c.play();(p||Promise.resolve()).then(go,go);
+}
+/* Клипы склеены заранее. sit: бесшовная петля в кресле. shake: метель, какао и возврат в кресло одним куском.
+   Последние полсекунды каждого клипа повторяют начало петли, поэтому переключение не видно. */
+const TAIL=.5,rest=()=>play("sit",rest,90);
+const ready=load("sit").then(()=>{if(!busy)rest()}).catch(()=>{});
+const rem=ready.then(()=>load("shake")).catch(()=>{});
+
+/* ---------- Встряска ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let bag=[],now=0;
+function fate(){
+  if(!bag.length)bag=FATES.map((_,i)=>i).sort(()=>Math.random()-.5);
+  const i=now=bag.pop(),t=$("text");$("num").textContent="Предсказание "+(i+1);t.textContent=FATES[i];
+  let s=72;t.style.fontSize=s+"px";while(t.offsetHeight>245&&s>40)t.style.fontSize=(s-=2)+"px";
+}
+async function shake(){
+  if(busy)return;busy=true;const id=++run;
+  const b=$("shake"),slow=setTimeout(()=>{b.dataset.wait="";b.textContent="Загружаю…"},250);
+  if(!moved)await Promise.race([rem,wait(15000)]);  // на слабом интернете ждём видео, но не бесконечно
+  clearTimeout(slow);
+  $("start").classList.add("hide");$("card").classList.add("hide");$("after").classList.add("hide");
+  const t0=performance.now(),at=ms=>wait(Math.max(0,t0+ms-performance.now()));
+  if(clips.shake)play("shake",rest,160);             // наложение прячется в первом рывке
+  jolt();rattle();
+  const from=moved?L.moved:L.start;moved=true;
+  if(from!==L.moved){
+    await at(1150);                               // метель закрыла белку: едем
+    const a=L.start,b=L.moved,n=calm?1:1500;
+    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2,s:(a.s+b.s)/2};
+    globe.animate([{transform:pos(a),easing:"cubic-bezier(.45,0,.75,.75)"},{transform:pos(mid),easing:"cubic-bezier(.25,.25,.3,1)"},{transform:pos(b)}],{duration:n});
+    place();
+    if(!calm){
+      lift.animate([{translate:"0 0",rotate:"0deg"},{translate:"0 -46px",rotate:"-5deg",offset:.4},{translate:"0 -20px",rotate:"2deg",offset:.75},{translate:"0 0",rotate:"0deg"}],{duration:n,easing:"ease-in-out"});
+      for(const e of[$("hard"),$("soft")])e.animate([{opacity:1,scale:1},{opacity:.5,scale:.86,offset:.45},{opacity:1,scale:1}],{duration:n,easing:"ease-in-out"});
+    }
+  }
+  await at(3500);                                 // снег осел, белка выглянула
+  fate();$("card").classList.remove("hide");chime();prepare();
+  await at(4300);
+  $("after").classList.remove("hide");busy=false;
+}
+function jolt(){
+  if(calm)return;
+  const k=[0,-9,11,-12,10,-9,8,-5,3,0].map((v,i)=>({translate:`${v*1.7}px ${i%2?-5:0}px`,rotate:v*.22+"deg"}));
+  lift.style.transformOrigin="50% 92%";lift.animate(k,{duration:1150,easing:"ease-in-out"});
+  for(const e of[$("hard"),$("soft")])e.animate(k.map(f=>({translate:f.translate.split(" ")[0]})),{duration:1150,easing:"ease-in-out"});
+}
+$("shake").onclick=$("again").onclick=$("hit").onclick=shake;
+
+/* ---------- Карточка 1080×1920: сохранить или отправить ---------- */
+const dlg=$("dlg"),HOME=location.hostname.endsWith("github.io")?location.href.split(/[?#]/)[0].replace(/index\.html$/,""):"https://a7778440006-web.github.io/magic/ball/";
+let bgImg=null,card=null;
+const bgReady=()=>bgImg??=new Promise((y,f)=>{const i=new Image();i.onload=()=>y(i);i.onerror=()=>{bgImg=null;f()};i.src="share.jpg"});
+function lines(c,t,w){          // переносим так, чтобы строки были похожей длины
+  const W=t.split(" "),fit=m=>{const o=[];let l="";for(const x of W){const n=l?l+" "+x:x;if(l&&c.measureText(n).width>m){o.push(l);l=x}else l=n}o.push(l);return o};
+  const n=fit(w).length;let m=w;while(m>120&&fit(m-12).length===n)m-=12;return fit(m);
+}
+async function paint(text){
+  const img=await bgReady();await Promise.all([document.fonts.load("400 100px Ponomar","Шар"),document.fonts.load("700 80px Philosopher","Шар")]);
+  const v=document.createElement("canvas");v.width=1080;v.height=1920;const c=v.getContext("2d");
+  c.drawImage(img,0,0,1080,1920);
+  let g=c.createLinearGradient(0,0,0,420);g.addColorStop(0,"rgba(20,11,12,.72)");g.addColorStop(1,"rgba(20,11,12,0)");c.fillStyle=g;c.fillRect(0,0,1080,420);
+  const gold=(a,b)=>{const q=c.createLinearGradient(0,a,0,b);q.addColorStop(0,"#FFF4D2");q.addColorStop(.55,"#F6CF7E");q.addColorStop(1,"#DD9E45");return q};
+  const glowOn=(col,bl,y=0)=>{c.shadowColor=col;c.shadowBlur=bl;c.shadowOffsetY=y};
+  c.textAlign="center";c.font="400 124px Ponomar";c.fillStyle=gold(110,235);glowOn("rgba(10,4,2,.85)",26,5);c.fillText("Шар предсказаний",540,208);
+  // бумажная карточка
+  let s=92,L;for(;;s-=4){c.font=`700 ${s}px Philosopher`;L=lines(c,text,730);if((L.length<=3||s<=72)&&L.length<=4&&L.every(l=>c.measureText(l).width<=740)||s<=52)break}
+  const lh=s*1.1,h=178+lh*L.length;
+  c.save();c.translate(540,1105+h/2);c.rotate(-2.2*Math.PI/180);
+  const box=(o,r)=>{c.beginPath();c.roundRect?c.roundRect(-410+o,-h/2+o,820-2*o,h-2*o,r):c.rect(-410+o,-h/2+o,820-2*o,h-2*o)};
+  g=c.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,"#FFF8E6");g.addColorStop(1,"#F3DDB0");
+  box(0,42);c.fillStyle=g;glowOn("rgba(255,184,77,.55)",90);c.fill();glowOn("rgba(10,4,2,.6)",36,18);c.fill();glowOn("transparent",0);
+  c.strokeStyle="#D9A24A";c.lineWidth=3;c.stroke();box(13,31);c.strokeStyle="rgba(217,162,74,.5)";c.lineWidth=2;c.stroke();
+  c.fillStyle="#A1341F";c.font="700 38px Philosopher";c.fillText("Моё предсказание на 2027",0,-h/2+78);
+  c.fillStyle="#3A2112";c.font=`700 ${s}px Philosopher`;L.forEach((l,i)=>c.fillText(l,0,-h/2+104+lh*(i+.8)));c.restore();
+  // приглашение
+  glowOn("rgba(10,4,2,.9)",18,3);c.fillStyle="#FFF3D6";c.font="700 46px Philosopher";c.fillText("Встряхни шар и узнай своё",540,1690);
+  c.fillStyle="#F6CF7E";let u=HOME.replace(/^https?:\/\//,"").replace(/\/$/,""),z=38;const sans=n=>c.font=`600 ${n}px system-ui,Roboto,Arial,sans-serif`;sans(z);while(c.measureText(u).width>960&&z>20)sans(--z);c.fillText(u,540,1752);
+  return new Promise((y,f)=>v.toBlob(b=>b?y(b):f(),"image/jpeg",.92));
+}
+const phrase=()=>`Мне выпало: «${FATES[now].replace(/«/g,"„").replace(/»/g,"“")}». Встряхни шар и узнай своё предсказание на 2027`;
+let tt;const toast=m=>{$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2600)};
+// карточка рисуется заранее, сразу как выпало предсказание: тогда кнопки срабатывают мгновенно
+function prepare(){card=paint(FATES[now]).then(b=>new File([b],"predskazanie-2027.jpg",{type:"image/jpeg"}));card.catch(()=>{card=null})}
+const getCard=()=>{if(!card)prepare();return card};
+const boxed=/Instagram|FBAN|FBAV|VKAndroidApp|VKClient/i.test(navigator.userAgent)||/claude/i.test(location.hostname);   // здесь скачивание запрещено
+$("save").onclick=async()=>{
+  try{
+    const u=URL.createObjectURL(await getCard());
+    if(boxed){$("pic").src=u;dlg.showModal();return}
+    const a=document.createElement("a");a.href=u;a.download="predskazanie-2027.jpg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast("Картинка сохранена в загрузки");
+  }catch{toast("Не получилось, проверь интернет")}
+};
+$("share").onclick=async()=>{
+  const text=phrase();let d={text:text+" "+HOME};
+  try{const f=await getCard();if(navigator.canShare?.({files:[f]}))d={files:[f],text:text+" "+HOME}}catch{}
+  try{if(navigator.share){await navigator.share(d);return}}catch(x){if(x.name==="AbortError")return}
+  // системной панели нет: копируем текст со ссылкой
+  let ok=false;try{await navigator.clipboard.writeText(text+" "+HOME);ok=true}catch{const t=document.createElement("textarea");t.value=text+" "+HOME;document.body.append(t);t.select();try{ok=document.execCommand("copy")}catch{}t.remove()}
+  toast(ok?"Ссылка скопирована":"Не получилось поделиться");
+};
+dlg.onclick=()=>dlg.close();
+
+/* ---------- Снег и огоньки на экране ---------- */
+const sc=$("snow"),cx=sc.getContext("2d");let sw,shh,flakes=[],lights=[],snowOn=true;
+const R=(a,b)=>a+Math.random()*(b-a);
+const glow=document.createElement("canvas");glow.width=glow.height=64;{const g=glow.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,205,125,.75)");r.addColorStop(.55,"rgba(255,184,90,.45)");r.addColorStop(1,"rgba(255,170,70,0)");g.fillStyle=r;g.fillRect(0,0,64,64)}
+function size(){
+  const d=Math.min(2,devicePixelRatio||1);sw=innerWidth;shh=innerHeight;sc.width=sw*d;sc.height=shh*d;cx.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.min(150,40+sw/14|0)},()=>({x:R(0,sw),y:R(0,shh),r:R(.7,3.1)*(sw<700?.8:1),p:R(0,7),o:R(.35,.9)}));
+  lights=Array.from({length:18},()=>{const l=Math.random()<.5;return{x:l?R(0,.27)*sw:R(.73,1)*sw,y:R(.2,1)*shh,r:R(10,34)*Math.max(.5,sw/1920),p:R(0,7)}});
+}
+let pt=0;
+function frame(t){
+  const dt=Math.min(50,t-pt)/1000;pt=t;
+  if(cur){const left=cur.duration-cur.currentTime;if(next&&(cur.ended||left<TAIL+.02)){const n=next;next=null;n()}}
+  draw(t);
+  cx.clearRect(0,0,sw,shh);
+  for(const l of lights){cx.globalAlpha=.4+.35*Math.sin(t/1400+l.p);cx.drawImage(glow,l.x-l.r,l.y-l.r+6*Math.sin(t/3000+l.p),l.r*2,l.r*2)}
+  cx.fillStyle="#fff";
+  for(const f of flakes){if(!calm){f.y+=(12+f.r*17)*dt;f.x+=Math.sin(t/1700+f.p)*9*dt}if(f.y>shh+5){f.y=-5;f.x=R(0,sw)}cx.globalAlpha=f.o;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  requestAnimationFrame(frame);
+}
+$("bSnow").onclick=e=>{snowOn=!snowOn;e.currentTarget.setAttribute("aria-pressed",snowOn);sc.classList.toggle("off",!snowOn)};
+
+/* ---------- Музыка: «Тихая ночь» (Ф. Грубер, 1818) музыкальной шкатулкой ---------- */
+let ac,out,timer,song=0,nextT=0,soundOn=false;
+const N={C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77},q=.44;
+const TUNE="G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6".split(",").map(s=>s.split(" "));
+const BARS="CCCCGGCCFFCCFFCCGGCCCGCC",CH={C:[48,55,64],G:[43,50,59],F:[41,48,57]};
+function note(m,t,v,d=1.9){
+  const f=440*2**((m-69)/12);
+  for(const[h,a,l]of[[1,1,d],[3,.22,d*.45],[5.4,.07,d*.2]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(out);o.start(t);o.stop(t+l)}
+}
+let queue=[];
+function score(){let b=0;queue=[];for(const[n,d]of TUNE){queue.push([b,N[n]+12,.16]);b+=+d}[...BARS].forEach((c,i)=>CH[c].forEach((m,j)=>queue.push([i*3+j,m+12,.06])));queue.sort((a,b)=>a[0]-b[0]);return b}
+let total=score();
+function tick(){while(true){if(song>=queue.length){song=0;nextT+=(total+2)*q}const t=nextT+queue[song][0]*q;if(t>ac.currentTime+.5)break;if(t>=ac.currentTime-.05)note(queue[song][1],Math.max(t,ac.currentTime),queue[song][2]);song++}}
+$("bSound").onclick=e=>{
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.connect(ac.destination);
+    const d=ac.createDelay(),g=ac.createGain();d.delayTime.value=.27;g.gain.value=.25;out.connect(d).connect(g).connect(ac.destination);g.connect(d)}
+  soundOn=!soundOn;e.currentTarget.setAttribute("aria-pressed",soundOn);clearInterval(timer);
+  if(soundOn){ac.resume();out.gain.setTargetAtTime(1,ac.currentTime,.05);song=0;nextT=ac.currentTime+.15;timer=setInterval(tick,120)}else out.gain.setTargetAtTime(0,ac.currentTime,.12);
+};
+function rattle(){
+  if(!soundOn)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(350,t);f.frequency.linearRampToValueAtTime(1300,t+1.5);f.frequency.linearRampToValueAtTime(300,t+3);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+1);g.gain.linearRampToValueAtTime(0,t+3);s.connect(f).connect(g).connect(out);s.start(t);
+  for(let i=0;i<12;i++)note(88+[0,4,7,12][i%4],t+i*.09,.035,.5);
+}
+function chime(){if(soundOn)[72,76,79,84,88].forEach((m,i)=>note(m+12,ac.currentTime+i*.08,.09,1.6))}
+
+/* ---------- Сургучная печать ---------- */
+{let d="";for(let i=0;i<=240;i++){const a=i/240*Math.PI*2,r=83+6.5*Math.cos(a*12);d+=(i?"L":"M")+(92+r*Math.cos(a)).toFixed(1)+" "+(92+r*Math.sin(a)).toFixed(1)}
+$("seal").innerHTML=`<defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#C9302B"/><stop offset="1" stop-color="#7E1418"/></linearGradient></defs><path d="${d}Z" fill="url(#w)" stroke="#F6CF7E" stroke-width="2.5"/>`}
+
+addEventListener("resize",()=>{layout();size()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur&&!cur.ended)cur.play().catch(()=>{})});
+size();layout();requestAnimationFrame(frame);
+document.fonts.ready.then(()=>{layout();stage.classList.add("ready")});
+}
+</script>
+</body>
+</html>
