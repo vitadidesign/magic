@@ -5,6 +5,7 @@
 | Адрес | Что это |
 |---|---|
 | [`/ball/`](https://vitadidesign.github.io/magic/ball/) | Шар предсказаний на 2027 |
+| [`/chef/`](https://vitadidesign.github.io/magic/chef/) | Новогоднее меню судьбы: генератор рецептов |
 
 Каждый проект лежит в своей папке и работает без сборки: обычные HTML, CSS и JavaScript.
 
@@ -13,3 +14,7 @@
 Тексты предсказаний лежат в `ball/index.html`, в списке `FATES` в начале скрипта.
 
 Шрифты Ponomar и Philosopher распространяются по лицензии SIL Open Font License.
+
+## Новогоднее меню судьбы
+
+Рецепты лежат в `chef/recipes.js`: 5 категорий по 10 блюд. Картинка рецепта N лежит в `chef/dishes/NN.webp`. Момент появления карточки задаётся в `chef/index.html`, константа `REVEAL_AT`.

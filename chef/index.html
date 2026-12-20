@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новогоднее меню судьбы</title>
+<meta name="description" content="Белочка-шеф поднимет клош и выберет тебе блюдо на новогодний стол: с рецептом, граммовкой и шагами.">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="theme-color" content="#1a0f0c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Новогоднее меню судьбы">
+<meta property="og:description" content="Белочка-шеф выберет тебе блюдо на праздничный стол">
+<meta property="og:url" content="https://vitadidesign.github.io/magic/chef/">
+<meta property="og:image" content="https://vitadidesign.github.io/magic/chef/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--cream:#FFF3D6;--gold:#F6CF7E;--ink:#3A2112;--red:#A1341F;--goldfill:linear-gradient(#FFF4D2,#F6CF7E 55%,#DD9E45)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0f0c;color:var(--cream);font-family:Philosopher,Georgia,serif;font-weight:700}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+
+/* Кухня */
+#room{position:fixed;inset:0;background:linear-gradient(rgb(20 11 12/.78),rgb(20 11 12/.18) 30%,rgb(20 11 12/0) 55%,rgb(20 11 12/.55)),url(room.jpg) 50% 60%/cover}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .8s}
+#snow.off{opacity:0}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden}
+#stage.ready{visibility:visible}
+#stage>*{position:absolute}
+
+h1{margin:0;left:0;right:0;text-align:center;font:400 128px/.92 Ponomar,Philosopher,serif;pointer-events:none;
+  filter:drop-shadow(0 6px 7px rgb(5 10 24/.6)) drop-shadow(0 0 24px rgb(255 184 77/.45))}
+h1 span{display:inline-block;padding:.16em .1em .3em;margin:-.16em -.1em -.3em;background:linear-gradient(#FFF4D2 12%,#F6CF7E 50%,#DD9E45 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Белка */
+#chef{width:600px;height:600px;transform-origin:50% 100%;will-change:transform}
+#chef>*{position:absolute;inset:0;width:100%;height:100%}
+#shadow{inset:auto 150px 46px!important;height:40px!important;border-radius:50%;background:radial-gradient(closest-side,rgb(10 5 4/.75),transparent)}
+#hit{inset:60px 140px 40px!important;width:auto!important;height:auto!important;border-radius:40%}
+
+/* Категории */
+#cats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;transition:opacity .4s,translate .4s}
+.cat{height:58px;padding:0 26px 3px;border-radius:30px;font-size:26px;background:rgb(30 18 14/.72);color:var(--cream);box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.6);transition:background .2s,color .2s}
+.tall #cats{gap:14px}.tall .cat{height:78px;padding:0 30px 4px;border-radius:40px;font-size:34px}
+.tall .cta{height:104px;font-size:52px;border-radius:54px}
+.cat:hover{background:rgb(70 42 26/.85)}
+.cat[aria-pressed=true]{background:var(--goldfill);color:var(--ink);box-shadow:0 0 22px rgb(255 184 77/.45)}
+.cta{height:85px;padding:0 48px 5px;border-radius:48px;background:var(--goldfill);color:var(--ink);font-size:46px;line-height:1;white-space:nowrap;
+  box-shadow:inset 0 0 0 1.5px rgb(255 248 228/.9),0 0 40px rgb(255 184 77/.5),0 10px 24px rgb(5 10 24/.45);transition:filter .2s,scale .2s,opacity .4s,translate .4s}
+.cta:hover{filter:brightness(1.07);scale:1.03}
+.cta:active{scale:.97}
+.cta[data-wait]{filter:saturate(.7)}
+.hide{opacity:0!important;pointer-events:none;translate:0 24px;visibility:hidden;transition:opacity .35s,translate .35s,visibility 0s .35s!important}
+
+/* Карточка рецепта */
+#card{position:fixed;inset:0;display:grid;place-items:center;padding:20px;z-index:4;pointer-events:none}
+#card.open{pointer-events:auto}
+#paper{width:min(920px,100%);max-height:calc(100dvh - 40px);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);border-radius:28px;overflow:hidden;
+  background:linear-gradient(#FFF8E6,#F3DDB0);color:var(--ink);box-shadow:inset 0 0 0 2px #D9A24A,0 0 70px rgb(255 184 77/.45),0 20px 50px rgb(5 10 24/.6);
+  opacity:0;scale:.15;translate:0 120px;transform-origin:50% 100%;transition:opacity .45s,scale .9s cubic-bezier(.2,1.25,.4,1),translate .9s cubic-bezier(.2,1.2,.4,1)}
+#card.open #paper{opacity:1;scale:1;translate:0}
+#pic{width:100%;height:100%;min-height:100%;object-fit:cover;display:block;background:#e9d3a6}
+#body{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;padding:30px 34px 26px;-webkit-overflow-scrolling:touch}
+#kind{margin:0;font-size:18px;color:var(--red);letter-spacing:.02em}
+#name{margin:4px 0 8px;font-size:40px;line-height:1.05}
+#desc{margin:0 0 12px;font-size:18px;line-height:1.35;font-weight:400;font-style:italic;color:#5b3a24}
+#meta{display:flex;gap:16px;margin:0 0 14px;font-size:16px;color:#7a4e2f}
+#paper h3{margin:6px 0 8px;font-size:22px;color:var(--red)}
+#ing{margin:0 0 14px;padding:0;list-style:none;font-size:17px;font-weight:400}
+#ing li{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed rgb(217 162 74/.55)}
+#ing li span:first-child{flex:1}
+#ing li span:last-child{font-weight:700;white-space:nowrap}
+#steps{margin:0 0 6px;padding-left:22px;font-size:17px;line-height:1.4;font-weight:400}
+#steps li{margin:0 0 7px;padding-left:2px}
+#steps li::marker{font-weight:700;color:var(--red)}
+#acts{position:sticky;bottom:-26px;display:flex;gap:12px;align-items:center;margin:8px -34px -26px;padding:14px 34px 18px;background:linear-gradient(rgb(243 221 176/0),#F3DDB0 28%)}
+.ic{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:#fff6e0;box-shadow:inset 0 0 0 2px #D9A24A;transition:background .2s,scale .2s}
+.ic:hover{background:#fff}.ic:active{scale:.94}
+.ic svg{width:26px}
+#again{height:56px;padding:0 26px 3px;font-size:24px;flex:1;max-width:280px}
+#close{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgb(255 246 224/.92);color:var(--ink);box-shadow:inset 0 0 0 1.5px #D9A24A;z-index:2}
+#paper{position:relative}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-height:520px) and (min-width:600px){#paper{grid-template-columns:minmax(0,240px) minmax(0,1fr);background:linear-gradient(#FFF8E6,#F3DDB0)}#pic{height:auto;min-height:0;aspect-ratio:1;align-self:start}#name{font-size:28px}#body{padding:18px 22px}#acts{margin:8px -22px -18px;padding:10px 22px 12px;bottom:-18px}}
+@media(max-width:760px){
+  #card{padding:10px;align-items:end}
+  #paper{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:calc(100dvh - 20px)}
+  #pic{height:clamp(150px,30dvh,260px);min-height:0}
+  #body{padding:20px 20px 18px}
+  #name{font-size:30px}#desc{font-size:16px}
+  #ing,#steps{font-size:16px}
+  #acts{bottom:-18px;margin:8px -20px -18px;padding:12px 20px 14px}
+}
+
+/* Снег и музыка */
+#side{position:fixed;right:max(16px,2.5vw);bottom:max(16px,4.4vh);display:grid;gap:14px;z-index:3}
+#side button{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgb(30 18 14/.6);box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.75);transition:background .2s,color .2s}
+#side button:hover{background:rgb(70 42 26/.8)}
+#side button[aria-pressed=false]{color:rgb(255 243 214/.6);box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.35)}
+#side button[aria-pressed=false] .on{display:none}
+#side button[aria-pressed=true] .offm{display:none}
+@media(max-height:520px) and (orientation:landscape){#side{top:12px;bottom:auto!important;grid-auto-flow:column;gap:10px}#side button{width:46px!important;height:46px!important}}
+body.tall #side{right:auto;left:50%;translate:-50% 0;grid-auto-flow:column;bottom:max(12px,1.6vh)}
+@media(max-width:700px){#side button{width:48px;height:48px}}
+#toast{position:fixed;left:50%;top:16px;translate:-50% -12px;padding:12px 22px;border-radius:24px;background:#2b1a14;color:var(--cream);font-size:17px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:9;box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.5),0 10px 30px rgb(0 0 0/.5)}
+#toast.on{opacity:1;translate:-50% 0}
+</style>
+</head>
+<body>
+<div id="room"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div id="view"><main id="stage">
+  <h1 id="title" aria-label="Новогоднее меню судьбы"></h1>
+  <div id="chef">
+    <div id="shadow"></div>
+    <img id="poster" src="chef.webp" alt="Белочка в поварском колпаке держит блюдо под крышкой">
+    <canvas id="film" width="640" height="640" aria-hidden="true"></canvas>
+    <button id="hit" aria-label="Открыть блюдо" tabindex="-1"></button>
+  </div>
+  <div id="cats" role="group" aria-label="Что приготовить"></div>
+  <button class="cta" id="go">Что приготовить?</button>
+</main></div>
+
+<section id="card" aria-live="polite" aria-hidden="true">
+  <article id="paper">
+    <img id="pic" alt="">
+    <div id="body">
+      <p id="kind"></p>
+      <h2 id="name"></h2>
+      <p id="desc"></p>
+      <p id="meta"><span id="por"></span><span id="time"></span></p>
+      <h3>Ингредиенты</h3>
+      <ul id="ing"></ul>
+      <h3>Как готовить</h3>
+      <ol id="steps"></ol>
+      <div id="acts">
+        <button class="cta" id="again">Другое блюдо</button>
+        <button class="ic" id="copy" aria-label="Скопировать рецепт" title="Скопировать рецепт"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/></svg></button>
+        <button class="ic" id="share" aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24"><path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg></button>
+      </div>
+    </div>
+    <button id="close" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </article>
+</section>
+
+<div id="side">
+  <button id="bSnow" aria-pressed="true" aria-label="Снег" title="Снег"><svg width="28" height="28" viewBox="0 0 24 24"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg></button>
+  <button id="bSound" aria-pressed="false" aria-label="Музыка" title="Музыка"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><g class="on"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></g><g class="offm"><path d="m16 9 6 6"/><path d="m22 9-6 6"/></g></svg></button>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="recipes.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$("stage"),chef=$("chef");
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const HOME=location.hostname.endsWith("github.io")?location.href.split(/[?#]/)[0].replace(/index\.html$/,""):"https://vitadidesign.github.io/magic/chef/";
+const REVEAL_AT=1.8;   // на этой секунде второй анимации появляется карточка
+
+/* ---------- Раскладка ---------- */
+let L;
+function layout(){
+  const W=innerWidth,H=innerHeight,tall=W/H<.8;let k,ox=0,oy=0;stage.classList.toggle("tall",tall);document.body.classList.toggle("tall",tall);
+  if(tall){
+    k=Math.min(W/900,H/1300);ox=(W-900*k)/2;const h=H/k;
+    // снизу вверх: иконки, кнопка, категории, белка; белка занимает то, что осталось под заголовком
+    const side=(Math.min(W,700)>=700?60:48)/k+Math.max(12,H*.016)/k,stack=360,foot=h-side-stack-28,top=Math.max(28,h*.035)+240;
+    L={w:900,h,title:["Новогоднее","меню судьбы"],ty:Math.max(28,h*.035),fs:112,chef:[450,foot,Math.max(.55,Math.min(1.15,(foot-top)/520))],cats:foot+12,cw:860};
+  }else{
+    k=Math.min(W/1500,H/1080);ox=W/2-960*k;oy=Math.max(H/2-540*k,H*.8-860*k);oy=Math.min(oy,H-1000*k);
+    L={w:1920,h:1080,title:["Новогоднее меню судьбы"],ty:40-Math.max(0,oy/k)*.5,fs:120,chef:[960,780,.95],cats:806,cw:1200};
+    if(H<520){L={...L,chef:[960,700,.8],cats:712,cw:1880};oy=(H-1000*k)/2}
+  }
+  stage.style.cssText=`width:${L.w}px;height:${L.h}px;transform:translate(${ox}px,${oy}px) scale(${k})`;
+  $("title").innerHTML=L.title.map(t=>`<span aria-hidden="true">${t}</span>`).join("<br>");
+  $("title").style.cssText=`top:${L.ty}px;font-size:${L.fs}px`;
+  const [cx,foot,s]=L.chef;chef.style.left=cx-300+"px";chef.style.top=foot-600*.89+"px";chef.style.transform=`scale(${Math.max(.5,s)})`;
+  // на маленьком экране кнопки не мельче пальца
+  const fz=Math.max(tall?34:26,15/k);for(const b of document.querySelectorAll('.cat'))b.style.cssText=`font-size:${fz}px;height:${fz*2.25}px;padding:0 ${fz*1.05}px ${fz*.12}px;border-radius:${fz*1.2}px`;
+  const gz=Math.max(tall?52:46,19/k),g0=$("go");g0.style.fontSize=gz+'px';g0.style.height=gz*1.85+'px';g0.style.padding=`0 ${gz}px ${gz*.1}px`;
+  const c=$("cats");c.style.width=L.cw+"px";c.style.left=(L.w-L.cw)/2+"px";c.style.top=L.cats+"px";
+  const g=$("go");g.style.left=(L.w-g.offsetWidth)/2+"px";g.style.top=L.cats+c.offsetHeight+(tall?26:22)+"px";
+}
+
+/* ---------- Видео с прозрачностью (сверху цвет, снизу маска) ---------- */
+const film=$("film"),gl=film.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false});
+const clips={};let cur=null,old=null,mixFrom=0,mixMs=200,next=null,draw=()=>{};
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},P=gl.createProgram();
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 u;uniform sampler2D A,B;uniform float m;
+    vec4 f(sampler2D t){float y=1.-u.y;float a=texture2D(t,vec2(u.x,.5+clamp(y,.001,.999)*.5)).r;a=clamp((a-.02)/.96,0.,1.);
+      return vec4(min(texture2D(t,vec2(u.x,clamp(y,.001,.999)*.5)).rgb,vec3(a)),a);}
+    void main(){gl_FragColor=mix(f(B),f(A),m);}`));
+  gl.linkProgram(P);gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(P,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+  const T=[tex(),tex()],um=gl.getUniformLocation(P,"m");
+  gl.uniform1i(gl.getUniformLocation(P,"A"),0);gl.uniform1i(gl.getUniformLocation(P,"B"),1);
+  const up=(u,v)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,T[u]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v)};
+  let shown=false;
+  draw=t=>{
+    if(!cur||cur.readyState<2)return;
+    const m=old?Math.min(1,(t-mixFrom)/mixMs):1;
+    up(0,cur);if(old)up(1,old);gl.uniform1f(um,m);gl.drawArrays(gl.TRIANGLES,0,3);
+    if(m===1&&old){old.pause();old=null}
+    if(!shown){shown=true;$("poster").style.opacity=0}
+  };
+}
+const small=Math.min(innerWidth,innerHeight)*Math.min(2,devicePixelRatio||1)<=900;
+async function load(n){
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";
+  const ext=v.canPlayType('video/mp4; codecs="avc1.640032"')?"mp4":"webm";
+  const r=await fetch(n+(small?"-s.":".")+ext);if(!r.ok)throw Error(n);
+  v.src=URL.createObjectURL(await r.blob());
+  await new Promise((y,f)=>{v.onloadeddata=y;v.onerror=f;v.load()});
+  const w=v.cloneNode();w.muted=true;w.playsInline=true;w.preload="auto";w.load();v.twin=w;w.twin=v;
+  return clips[n]=v;
+}
+let seq=0;
+function play(n,then,mix=200){
+  const v=clips[n];if(!v)return;
+  const c=cur===v?v.twin:cur===v.twin?v:v;
+  if(gl&&c.videoWidth&&film.width!==c.videoWidth){film.width=film.height=c.videoWidth;gl.viewport(0,0,film.width,film.height)}
+  next=null;const my=++seq;
+  const go=()=>{if(my!==seq)return;next=then;if(old&&old!==c)old.pause();old=cur&&cur!==c?cur:null;cur=c;mixFrom=performance.now();mixMs=mix};
+  if(c.currentTime)c.currentTime=0;const p=c.play();(p||Promise.resolve()).then(go,go);
+}
+const idle=()=>play("idle",idle,120);
+const ready=load("idle").then(()=>{if(!busy)idle()}).catch(()=>{});
+const rest=ready.then(()=>load("reveal")).catch(()=>{});
+
+/* ---------- Категории и выбор ---------- */
+let cat="all",busy=false,now=null;
+const ALL={id:"all",name:"Любое"};
+$("cats").innerHTML=[ALL,...CATS].map(c=>`<button class="cat" data-c="${c.id}" aria-pressed="${c.id==="all"}">${c.name}</button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.dataset.c;for(const x of $("cats").children)x.setAttribute("aria-pressed",x===b)};
+const bags={};
+function pick(){
+  const pool=RECIPES.map((r,i)=>i).filter(i=>cat==="all"||RECIPES[i].c===cat);
+  let b=bags[cat];if(!b||!b.length){b=bags[cat]=pool.sort(()=>Math.random()-.5);if(now!==null&&b.length>1&&b[b.length-1]===now)b.unshift(b.pop())}
+  return b.pop();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nb=s=>s.replace(/(^|[\s«])([а-яё]{1,2}) /gi,"$1$2\u00a0");
+function fill(i){
+  const r=RECIPES[i],c=CATS.find(x=>x.id===r.c);
+  $("pic").src=`dishes/${String(i).padStart(2,"0")}.webp`;$("pic").alt=r.n;
+  $("kind").textContent=c.short+" · рецепт от белочки-шефа";$("name").textContent=r.n;$("desc").textContent=nb(r.d);
+  $("por").textContent=`${r.p} ${r.p%10===1&&r.p%100!==11?"порция":r.p%10>=2&&r.p%10<=4&&(r.p%100<10||r.p%100>=20)?"порции":"порций"}`;$("time").textContent="⏱ "+r.t;
+  $("ing").innerHTML=r.i.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join("");
+  $("steps").innerHTML=r.s.map(s=>`<li>${esc(nb(s))}</li>`).join("");
+  $("body").scrollTop=0;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function reveal(){
+  if(busy)return;busy=true;
+  const g=$("go"),slow=setTimeout(()=>{g.dataset.wait="";g.textContent="Загружаю…"},250);
+  await Promise.race([rest,wait(15000)]);clearTimeout(slow);delete g.dataset.wait;g.textContent="Что приготовить?";
+  closeCard();
+  $("cats").classList.add("hide");g.classList.add("hide");
+  now=pick();fill(now);
+  if(clips.reveal){
+    play("reveal",idle,160);rattle();
+    // ждём, пока вторая анимация дойдёт до REVEAL_AT
+    await new Promise(y=>{const t0=performance.now(),tick=()=>{const v=cur;if((v&&(v===clips.reveal||v===clips.reveal.twin)&&v.currentTime>=REVEAL_AT)||performance.now()-t0>REVEAL_AT*1000+2500)y();else requestAnimationFrame(tick)};tick()});
+  }else await wait(REVEAL_AT*1000);
+  sparkle();openCard();chime();busy=false;
+}
+function openCard(){$("card").classList.add("open");$("card").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus({preventScroll:true}),500)}
+function closeCard(){if(!$("card").classList.contains("open"))return;$("card").classList.remove("open");$("card").setAttribute("aria-hidden","true");$("cats").classList.remove("hide");$("go").classList.remove("hide")}
+$("go").onclick=$("hit").onclick=reveal;
+$("again").onclick=()=>{closeCard();setTimeout(reveal,350)};
+$("close").onclick=()=>{closeCard();$("go").focus({preventScroll:true})};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeCard()});
+$("card").onclick=e=>{if(e.target===$("card"))closeCard()};
+
+/* ---------- Копировать и поделиться ---------- */
+let tt;const toast=m=>{$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2400)};
+function asText(i){
+  const r=RECIPES[i];
+  return `${r.n}\n${r.d}\n\n${r.p} порц. · ${r.t}\n\nИнгредиенты:\n${r.i.map(([a,b])=>`• ${a} — ${b}`).join("\n")}\n\nКак готовить:\n${r.s.map((s,k)=>`${k+1}. ${s}`).join("\n")}\n\nРецепт выбрала белочка-шеф: ${HOME}`;
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch{}
+  const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();return ok;
+}
+$("copy").onclick=async()=>{if(now===null)return;toast(await copyText(asText(now))?"Рецепт скопирован":"Не получилось скопировать")};
+$("share").onclick=async()=>{
+  if(now===null)return;const r=RECIPES[now],text=`Белочка-шеф выбрала мне на Новый год: «${r.n}». А что приготовишь ты?`;
+  const d={title:"Новогоднее меню судьбы",text:text+" "+HOME};
+  try{if(navigator.share){await navigator.share(d);return}}catch(x){if(x.name==="AbortError")return}
+  toast(await copyText(text+" "+HOME)?"Ссылка скопирована":"Не получилось поделиться");
+};
+
+/* ---------- Снег, огоньки и золотая пыль ---------- */
+const sc=$("snow"),cx=sc.getContext("2d");let sw,shh,flakes=[],sparks=[],snowOn=true;
+const R=(a,b)=>a+Math.random()*(b-a);
+function size(){
+  const d=Math.min(2,devicePixelRatio||1);sw=innerWidth;shh=innerHeight;sc.width=sw*d;sc.height=shh*d;cx.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.min(110,30+sw/18|0)},()=>({x:R(0,sw),y:R(0,shh),r:R(.6,2.6)*(sw<700?.8:1),p:R(0,7),o:R(.25,.7)}));
+}
+function sparkle(){
+  if(calm)return;const r=chef.getBoundingClientRect(),x=r.left+r.width*.66,y=r.top+r.height*.5;
+  for(let i=0;i<70;i++){const a=R(-Math.PI,0),v=R(80,420);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:0,max:R(.7,1.5),r:R(1.5,4)})}
+}
+let pt=0;
+function frame(t){
+  const dt=Math.min(50,t-pt)/1000;pt=t;
+  if(cur&&next&&(cur.ended||cur.duration-cur.currentTime<.12)){const n=next;next=null;n()}
+  draw(t);
+  cx.clearRect(0,0,sw,shh);
+  if(snowOn){cx.fillStyle="#fff";for(const f of flakes){if(!calm){f.y+=(10+f.r*15)*dt;f.x+=Math.sin(t/1700+f.p)*8*dt}if(f.y>shh+5){f.y=-5;f.x=R(0,sw)}cx.globalAlpha=f.o;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}}
+  for(const s of sparks){s.life+=dt;s.vy+=220*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.98;const k=1-s.life/s.max;if(k<=0)continue;cx.globalAlpha=k;cx.fillStyle=`hsl(${R(38,48)} 95% ${R(70,85)}%)`;cx.beginPath();cx.arc(s.x,s.y,s.r*k+.5,0,7);cx.fill()}
+  sparks=sparks.filter(s=>s.life<s.max);
+  requestAnimationFrame(frame);
+}
+$("bSnow").onclick=e=>{snowOn=!snowOn;e.currentTarget.setAttribute("aria-pressed",snowOn);sc.classList.toggle("off",!snowOn)};
+
+/* ---------- Музыка: «В лесу родилась ёлочка» (Л. Бекман, 1905) музыкальной шкатулкой ---------- */
+let ac,out,timer,song=0,nextT=0,soundOn=false;
+const q=.3,M={C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,"A#4":70,B4:71,C5:72,D5:74};
+const TUNE="C4 1,A4 1,A4 1,G4 1,A4 1,F4 1,C4 1,C4 1,C4 1,A4 1,A4 1,A#4 1,G4 1,C5 3,C5 1,D4 1,D4 1,A#4 1,A#4 1,A4 1,G4 1,F4 1,C4 1,A4 1,A4 1,G4 1,A4 1,F4 3,_ 1".split(",").map(s=>s.split(" "));
+function note(m,t,v,d=1.6){
+  if(!ac)return;const f=440*2**((m-69)/12);
+  for(const[h,a,l]of[[1,1,d],[3,.22,d*.45],[5.4,.07,d*.2]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(out);o.start(t);o.stop(t+l)}
+}
+let queue=[],total=0;{let b=0;for(const[n,d]of TUNE){if(n!=="_")queue.push([b,M[n]+12]);b+=+d}total=b}
+function tick(){while(true){if(song>=queue.length){song=0;nextT+=(total+2)*q}const t=nextT+queue[song][0]*q;if(t>ac.currentTime+.5)break;if(t>=ac.currentTime-.05)note(queue[song][1],Math.max(t,ac.currentTime),.15);song++}}
+$("bSound").onclick=e=>{
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.connect(ac.destination);
+    const d=ac.createDelay(),g=ac.createGain();d.delayTime.value=.27;g.gain.value=.25;out.connect(d).connect(g).connect(ac.destination);g.connect(d)}
+  soundOn=!soundOn;e.currentTarget.setAttribute("aria-pressed",soundOn);clearInterval(timer);
+  if(soundOn){ac.resume();out.gain.setTargetAtTime(1,ac.currentTime,.05);song=0;nextT=ac.currentTime+.15;timer=setInterval(tick,120)}else out.gain.setTargetAtTime(0,ac.currentTime,.12);
+};
+function rattle(){if(soundOn)for(let i=0;i<6;i++)note(96+[0,4,7][i%3],ac.currentTime+.9+i*.07,.03,.4)}
+function chime(){if(soundOn)[72,76,79,84,88].forEach((m,i)=>note(m+12,ac.currentTime+i*.08,.09,1.6))}
+
+addEventListener("resize",()=>{layout();size()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur&&!cur.ended)cur.play().catch(()=>{})});
+size();layout();requestAnimationFrame(frame);
+document.fonts.ready.then(()=>{layout();stage.classList.add("ready")});
+}
+</script>
+</body>
+</html>
