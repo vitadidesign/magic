@@ -4,7 +4,7 @@
 
 | Адрес | Что это |
 |---|---|
-| [`/ball/`](https://a7778440006-web.github.io/magic/ball/) | Шар предсказаний на 2027 |
+| [`/ball/`](https://vitadidesign.github.io/magic/ball/) | Шар предсказаний на 2027 |
 
 Каждый проект лежит в своей папке и работает без сборки: обычные HTML, CSS и JavaScript.
 
