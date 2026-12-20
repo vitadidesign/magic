@@ -85,6 +85,7 @@ h1 span{display:inline-block;padding:.16em .1em .3em;margin:-.16em -.1em -.3em;b
 #side button[aria-pressed=false] .on{display:none}
 #side button[aria-pressed=true] .offm{display:none}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-aspect-ratio:18/25){#side{right:auto!important;left:50%;translate:-50% 0}}
 /* Подсказка и картинка на весь экран (для браузеров внутри соцсетей) */
 #toast{position:fixed;left:50%;top:16px;translate:-50% -12px;padding:12px 22px;border-radius:24px;background:#2b1a14;color:var(--cream);font-size:17px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:5;box-shadow:inset 0 0 0 1.5px rgb(246 207 126/.5),0 10px 30px rgb(0 0 0/.5)}
 #toast.on{opacity:1;translate:-50% 0}
@@ -183,8 +184,8 @@ function layout(){
     // телефон: заголовок в две строки, шар остаётся на столе, карточка над ним
     k=W/900;const h=H/k,base=h*.775,s=Math.min(1.16,(base-330)/716),b=h*.775,m=Math.min(.86,(b-770)/660);
     L={w:900,h,title:["Шар","предсказаний"],ty:44,fs:138,
-      start:{x:450-356*s,y:base-680*s,s},moved:{x:330-356*m,y:b-680*m,s:m},btn:[330,base+26],card:[113,345],cw:673,again:[450,b+24]};
-    if(m<.45)L.moved={...L.moved,s:.45,x:330-160,y:b-306};
+      start:{x:450-356*s,y:base-680*s,s},moved:{x:450-356*m,y:b-680*m,s:m},btn:[450,base+26],card:[113,345],cw:673,again:[450,b+24]};
+    if(m<.45)L.moved={...L.moved,s:.45,x:450-160,y:b-306};
     ox=0;oy=0;
   }else if(H<500){
     // телефон на боку: без заголовка, зато кнопки крупнее
@@ -199,6 +200,7 @@ function layout(){
   $("title").style.cssText=`top:${L.ty}px;font-size:${L.fs}px`;
   $("start").style.cssText=`left:${L.btn[0]}px;top:${L.btn[1]}px`;
   $("card").style.cssText=`left:${L.card[0]}px;top:${L.card[1]}px;width:${L.cw}px`;
+  if(tall){const b=$("start"),w=$("shake").offsetWidth;b.style.left=450-(w-154)/2+"px"}   // стикер и кнопка вместе по центру
   const a=$("after");a.style.left=L.again[0]-a.offsetWidth/2+"px";a.style.top=L.again[1]+"px";
   place();
 }
