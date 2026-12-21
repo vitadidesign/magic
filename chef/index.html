@@ -328,7 +328,7 @@ const img=src=>new Promise((y,f)=>{const i=new Image();i.onload=()=>y(i);i.onerr
 function wrap(c,t,max){const w=t.split(" "),o=[];let l="";for(const x of w){const n=l?l+" "+x:x;if(l&&c.measureText(n).width>max){o.push(l);l=x}else l=n}o.push(l);return o}
 async function paint(i,ph){
   const R=RECIPES[i],[bg,dish]=await Promise.all([img("room.jpg"),img(`dishes/${String(i).padStart(2,"0")}.webp`)]);
-  await Promise.all(["400 100px Ponomar","800 80px Manrope","700 40px Manrope","600 30px Manrope"].map(f=>document.fonts.load(f,"Аяё")));
+  await Promise.all(["400 100px Ponomar","800 80px Manrope","700 40px Manrope","600 30px Manrope"].map(f=>document.fonts.load(f,"Аяё 1a")));
   const v=document.createElement("canvas");v.width=1080;v.height=1920;const c=v.getContext("2d");
   // фон: кухня, чуть размытая и затемнённая
   c.filter="blur(14px) brightness(.62)";const s=1920/1080*1.06;c.drawImage(bg,540-1920*s/2*1.0+0,-40,1920*s,1080*s*1.0+0);c.filter="none";
