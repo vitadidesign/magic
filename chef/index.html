@@ -290,7 +290,7 @@ async function reveal(){
     // ждём, пока вторая анимация дойдёт до REVEAL_AT
     await new Promise(y=>{const t0=performance.now(),tick=()=>{const v=cur;if((v&&(v===clips.reveal||v===clips.reveal.twin)&&v.currentTime>=REVEAL_AT)||performance.now()-t0>REVEAL_AT*1000+2500)y();else requestAnimationFrame(tick)};tick()});
   }else await wait(REVEAL_AT*1000);
-  sparkle();openCard();chime();busy=false;
+  sparkle();openCard();chime();busy=false;prepare();
 }
 function zoomIn(){
   if(calm)return;const r=chef.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
@@ -317,11 +317,58 @@ async function copyText(t){
   const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();return ok;
 }
 $("copy").onclick=async()=>{if(now===null)return;toast(await copyText(asText(now))?"Рецепт скопирован":"Не получилось скопировать")};
+/* Картинка для пересылки 1080×1920: фото блюда сверху, ниже бумажная карточка */
+const PHRASES=[
+  {top:"Я знаю, что приготовлю на Новый год",msg:n=>`Я знаю, что приготовлю на Новый год: «${n}». Белочка-шеф выбрала, а ты найди свой рецепт`},
+  {top:"А ты не хочешь приготовить такое?",msg:n=>`А ты не хочешь приготовить на праздник «${n}»? Рецепт мне выбрала белочка-шеф, найди свой`},
+  {top:"Белочка-шеф выбрала мне на праздник",msg:n=>`Белочка-шеф выбрала мне на Новый год «${n}». А что выпадет тебе?`}
+];
+let pick3=null;
+const img=src=>new Promise((y,f)=>{const i=new Image();i.onload=()=>y(i);i.onerror=f;i.src=src});
+function wrap(c,t,max){const w=t.split(" "),o=[];let l="";for(const x of w){const n=l?l+" "+x:x;if(l&&c.measureText(n).width>max){o.push(l);l=x}else l=n}o.push(l);return o}
+async function paint(i,ph){
+  const R=RECIPES[i],[bg,dish]=await Promise.all([img("room.jpg"),img(`dishes/${String(i).padStart(2,"0")}.webp`)]);
+  await Promise.all(["400 100px Ponomar","800 80px Manrope","700 40px Manrope","600 30px Manrope"].map(f=>document.fonts.load(f,"Аяё")));
+  const v=document.createElement("canvas");v.width=1080;v.height=1920;const c=v.getContext("2d");
+  // фон: кухня, чуть размытая и затемнённая
+  c.filter="blur(14px) brightness(.62)";const s=1920/1080*1.06;c.drawImage(bg,540-1920*s/2*1.0+0,-40,1920*s,1080*s*1.0+0);c.filter="none";
+  const shade=(y0,y1,a0,a1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(20,11,12,${a0})`);g.addColorStop(1,`rgba(20,11,12,${a1})`);c.fillStyle=g;c.fillRect(0,y0,1080,y1-y0)};
+  shade(0,1920,.15,.45);
+  const gold=(a,b)=>{const g=c.createLinearGradient(0,a,0,b);g.addColorStop(0,"#FFF4D2");g.addColorStop(.55,"#F6CF7E");g.addColorStop(1,"#DD9E45");return g};
+  const glow=(col,bl,y=0)=>{c.shadowColor=col;c.shadowBlur=bl;c.shadowOffsetY=y};
+  const rr=(x,y,w,h,rad)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,rad):c.rect(x,y,w,h)};
+  c.textAlign="center";
+  c.font="400 104px Ponomar";c.fillStyle=gold(70,180);glow("rgba(10,4,2,.85)",24,5);c.fillText("Новогоднее меню судьбы",540,168,1000);
+  // фото блюда
+  const P=[110,236,860,860];
+  c.save();glow("rgba(255,184,77,.45)",70);rr(...P,44);c.fillStyle="#F3DDB0";c.fill();glow("rgba(5,3,2,.6)",40,18);c.fill();c.restore();
+  c.save();rr(...P,44);c.clip();c.drawImage(dish,P[0],P[1],P[2],P[3]);c.restore();
+  glow("transparent",0);rr(...P,44);c.strokeStyle="#F6CF7E";c.lineWidth=5;c.stroke();
+  // бумажная карточка, заходит на фото
+  c.font="800 72px Manrope";let L=wrap(c,R.n,760),fs=72;while(L.length>2&&fs>52){fs-=4;c.font=`800 ${fs}px Manrope`;L=wrap(c,R.n,780)}
+  const H=86+60+L.length*fs*1.12+30+56+44,Y=1050;
+  c.save();c.translate(540,Y+H/2);c.rotate(-1.4*Math.PI/180);
+  const g=c.createLinearGradient(0,-H/2,0,H/2);g.addColorStop(0,"#FFF8E6");g.addColorStop(1,"#F3DDB0");
+  rr(-440,-H/2,880,H,40);c.fillStyle=g;glow("rgba(5,3,2,.6)",40,16);c.fill();glow("transparent",0);c.strokeStyle="#D9A24A";c.lineWidth=3;c.stroke();
+  rr(-426,-H/2+14,852,H-28,30);c.strokeStyle="rgba(217,162,74,.45)";c.lineWidth=2;c.stroke();
+  let y=-H/2+86;c.fillStyle="#A1341F";c.font="700 38px Manrope";c.fillText(ph.top,0,y,800);
+  y+=60;c.fillStyle="#3A2112";c.font=`800 ${fs}px Manrope`;for(const l of L){y+=fs*.92;c.fillText(l,0,y);y+=fs*.2}
+  y+=56;c.fillStyle="#7a4e2f";c.font="600 32px Manrope";
+  const por=`${R.p} ${R.p%10===1&&R.p%100!==11?"порция":R.p%10>=2&&R.p%10<=4&&(R.p%100<10||R.p%100>=20)?"порции":"порций"}`;
+  c.fillText(`${por}  ·  ${R.t}  ·  рецепт на сайте`,0,y,800);c.restore();
+  // приглашение и адрес
+  glow("rgba(10,4,2,.9)",18,3);c.fillStyle="#FFF3D6";c.font="800 50px Manrope";c.fillText("Найди свой рецепт на праздник",540,Math.max(1640,Y+H+150),980);
+  c.fillStyle="#F6CF7E";c.font="700 36px Manrope";c.fillText(HOME.replace(/^https?:\/\//,"").replace(/\/$/,""),540,Math.max(1640,Y+H+150)+64,980);
+  return new Promise((y,f)=>v.toBlob(b=>b?y(b):f(),"image/jpeg",.9));
+}
+let made=null;   // заранее нарисованная картинка для текущего блюда
+function prepare(){const i=now;pick3=PHRASES[Math.random()*3|0];made={i,p:paint(i,pick3).then(b=>new File([b],"novogodnee-menu.jpg",{type:"image/jpeg"}))};made.p.catch(()=>{if(made&&made.i===i)made=null})}
 $("share").onclick=async()=>{
-  if(now===null)return;const r=RECIPES[now],text=`Белочка-шеф выбрала мне на Новый год: «${r.n}». А что приготовишь ты?`;
-  const d={title:"Новогоднее меню судьбы",text:text+" "+HOME};
+  if(now===null)return;if(!made||made.i!==now)prepare();
+  const r=RECIPES[now],text=pick3.msg(r.n)+" "+HOME;let d={title:"Новогоднее меню судьбы",text};
+  try{const f=await made.p;if(navigator.canShare?.({files:[f]}))d={files:[f],text}}catch{}
   try{if(navigator.share){await navigator.share(d);return}}catch(x){if(x.name==="AbortError")return}
-  toast(await copyText(text+" "+HOME)?"Ссылка скопирована":"Не получилось поделиться");
+  toast(await copyText(text)?"Ссылка скопирована":"Не получилось поделиться");
 };
 
 /* ---------- Снег, огоньки и золотая пыль ---------- */
