@@ -322,8 +322,16 @@ function zoomIn(){
   document.body.style.setProperty("--z",innerWidth/innerHeight<.8?1.12:1.16);document.body.classList.add("zoom");
 }
 const zoomOut=()=>document.body.classList.remove("zoom");
-function openCard(){$("card").classList.add("open");$("card").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus({preventScroll:true}),500)}
-function closeCard(){if(!$("card").classList.contains("open"))return;zoomOut();$("card").classList.remove("open");$("card").setAttribute("aria-hidden","true");$("cats").classList.remove("hide");$("go").classList.remove("hide")}
+function setHash(i){try{history.replaceState(null,"",i==null?location.pathname+location.search:"#r"+i)}catch{}}
+// открыли по ссылке на конкретный рецепт: показываем его сразу, без розыгрыша
+function fromLink(){
+  const m=/^#r(\d{1,3})$/.exec(location.hash);if(!m||!RECIPES[+m[1]]||busy)return;
+  now=+m[1];fill(now);$("cats").classList.add("hide");$("go").classList.add("hide");zoomIn();
+  ready.then(()=>{if(clips.idle)idle()});openCard();prepare();
+}
+addEventListener("hashchange",fromLink);
+function openCard(){setHash(now);$("card").classList.add("open");$("card").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus({preventScroll:true}),500)}
+function closeCard(){if(!$("card").classList.contains("open"))return;setHash(null);zoomOut();$("card").classList.remove("open");$("card").setAttribute("aria-hidden","true");$("cats").classList.remove("hide");$("go").classList.remove("hide")}
 $("go").onclick=$("hit").onclick=reveal;
 $("again").onclick=()=>{closeCard();setTimeout(reveal,350)};
 $("close").onclick=()=>{closeCard();$("go").focus({preventScroll:true})};
@@ -334,7 +342,7 @@ $("card").onclick=e=>{if(e.target===$("card"))closeCard()};
 let tt;const toast=m=>{$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2400)};
 function asText(i){
   const r=RECIPES[i];
-  return `${r.n}\n${r.d}\n\n${r.p} порц. · ${r.t}\n\nИнгредиенты:\n${r.i.map(([a,b])=>`• ${a} — ${b}`).join("\n")}\n\nКак готовить:\n${r.s.map((s,k)=>`${k+1}. ${s}`).join("\n")}\n\nРецепт выбрала белочка-шеф: ${HOME}`;
+  return `${r.n}\n${r.d}\n\n${r.p} порц. · ${r.t}\n\nИнгредиенты:\n${r.i.map(([a,b])=>`• ${a} — ${b}`).join("\n")}\n\nКак готовить:\n${r.s.map((s,k)=>`${k+1}. ${s}`).join("\n")}\n\nРецепт выбрала белочка-шеф: ${link(i)}`;
 }
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch{}
@@ -342,6 +350,7 @@ async function copyText(t){
 }
 $("copy").onclick=async()=>{if(now===null)return;toast(await copyText(asText(now))?"Рецепт скопирован":"Не получилось скопировать")};
 /* Картинка для пересылки 1080×1920: фото блюда сверху, ниже бумажная карточка */
+const link=i=>HOME+"#r"+i;
 const PHRASES=[
   {top:"Я знаю, что приготовлю на Новый год",msg:n=>`Я знаю, что приготовлю на Новый год: «${n}». Белочка-шеф выбрала, а ты найди свой рецепт`},
   {top:"А ты не хочешь приготовить такое?",msg:n=>`А ты не хочешь приготовить на праздник «${n}»? Рецепт мне выбрала белочка-шеф, найди свой`},
@@ -389,7 +398,7 @@ let made=null;   // заранее нарисованная картинка д�
 function prepare(){const i=now;pick3=PHRASES[Math.random()*3|0];made={i,p:paint(i,pick3).then(b=>new File([b],"novogodnee-menu.jpg",{type:"image/jpeg"}))};made.p.catch(()=>{if(made&&made.i===i)made=null})}
 $("share").onclick=async()=>{
   if(now===null)return;if(!made||made.i!==now)prepare();
-  const r=RECIPES[now],text=pick3.msg(r.n)+" "+HOME;let d={title:"Новогоднее меню судьбы",text};
+  const r=RECIPES[now],text=pick3.msg(r.n)+" "+link(now);let d={title:"Новогоднее меню судьбы",text};
   try{const f=await made.p;if(navigator.canShare?.({files:[f]}))d={files:[f],text}}catch{}
   try{if(navigator.share){await navigator.share(d);return}}catch(x){if(x.name==="AbortError")return}
   toast(await copyText(text)?"Ссылка скопирована":"Не получилось поделиться");
@@ -441,7 +450,7 @@ function chime(){if(soundOn)[72,76,79,84,88].forEach((m,i)=>note(m+12,ac.current
 addEventListener("resize",()=>{layout();size()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur&&!cur.ended)cur.play().catch(()=>{})});
 size();layout();requestAnimationFrame(frame);
-Promise.all(["800 40px Manrope","700 20px Manrope","400 16px Manrope","700 40px 'Playfair Display'","400 100px Ponomar"].map(f=>document.fonts.load(f,"Ая"))).catch(()=>{}).then(()=>document.fonts.ready).then(()=>{layout();stage.classList.add("ready")});
+Promise.all(["800 40px Manrope","700 20px Manrope","400 16px Manrope","700 40px 'Playfair Display'","400 100px Ponomar"].map(f=>document.fonts.load(f,"Ая"))).catch(()=>{}).then(()=>document.fonts.ready).then(()=>{layout();stage.classList.add("ready");fromLink()});
 }
 </script>
 </body>
