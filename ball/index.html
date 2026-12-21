@@ -62,7 +62,7 @@ h1 span{display:inline-block;padding:.16em .1em .3em;margin:-.16em -.1em -.3em;b
 
 /* Предсказание */
 #card{width:673px;min-height:375px;padding:42px 44px 50px;border-radius:28px;border:2px solid #D9A24A;background:linear-gradient(#FFF8E6,#F3DDB0);color:var(--ink);text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:20px;rotate:-1.5deg;box-shadow:0 0 60px rgb(255 184 77/.4),0 16px 36px rgb(5 10 24/.5);transition:opacity .5s,translate .8s cubic-bezier(.2,1.25,.4,1),rotate .8s cubic-bezier(.2,1.2,.4,1),scale .8s cubic-bezier(.2,1.25,.4,1)}
+  display:flex;flex-direction:column;align-items:center;gap:20px;rotate:-2deg;box-shadow:0 0 60px rgb(255 184 77/.4),0 16px 36px rgb(5 10 24/.5);transition:opacity .5s,translate .8s cubic-bezier(.2,1.25,.4,1),rotate .8s cubic-bezier(.2,1.2,.4,1)}
 #num{margin:0;font-size:24px;color:#A1341F}
 #text{margin:auto 0;font-size:72px;line-height:1.08;text-wrap:balance}
 #after{display:flex;gap:22px;transition:opacity .4s,translate .5s}
@@ -74,7 +74,7 @@ h1 span{display:inline-block;padding:.16em .1em .3em;margin:-.16em -.1em -.3em;b
 .tall #badge{top:-38px}
 #shake[data-wait]{filter:saturate(.7)}
 .hide{opacity:0!important;pointer-events:none;visibility:hidden;transition-behavior:allow-discrete}
-#card.hide{translate:0 120px;scale:.55;rotate:0deg;transition:opacity .35s,translate .4s ease-in,rotate .4s,visibility 0s .4s}
+#card.hide{translate:-120px 60px;rotate:-9deg;transition:opacity .35s,translate .4s ease-in,rotate .4s,visibility 0s .4s}
 #start.hide,#after.hide{translate:0 30px;transition:opacity .35s,translate .35s,visibility 0s .35s}
 
 /* Снег и музыка */
@@ -233,16 +233,12 @@ function layout(){
     ox=0;oy=0;
   }else if(H<500){
     // телефон на боку: без заголовка, зато кнопки крупнее
-    k=Math.min(W/1400,H/800);ox=W/2-960*k;oy=(H-800*k)/2-150*k;L={...WIDE,title:[""],vis:[150,950]};
+    k=Math.min(W/1400,H/800);ox=W/2-960*k;oy=(H-800*k)/2-150*k;L={...WIDE,title:[""]};
   }else{
     k=Math.min(W/1400,H/1080);ox=W/2-960*k;
     oy=Math.max(H/2-540*k,H*.78-842*k);oy=Math.min(oy,H-960*k);
     L={...WIDE,ty:WIDE.ty-Math.max(0,oy/k)*.6};
   }
-  // после встряски шар остаётся по центру, а карточка ложится на его нижнюю часть, как в ролике
-  {const cx=L.w/2,tb=tall?L.ty+2*L.fs*.88+16:(L.title[0]?L.ty+L.fs*.88+20:(L.vis?L.vis[0]+10:40)),side=tall?(W<700?76:90)/k:0,
-     room=(L.vis?L.vis[1]-10:L.h)-side-tb,m=Math.max(.42,Math.min(tall?1:.8,(room-540)/476)),blk=476*m+540,gy=tb+Math.max(0,(room-blk)/2)*(tall?.6:1),ct=gy+476*m;   // карточка закрывает подставку и низ стекла
-   L={...L,moved:{x:cx-356*m,y:gy,s:m},card:[cx-L.cw/2,ct],again:[cx,ct+410]};}
   stage.style.cssText=`width:${L.w}px;height:${L.h}px;transform:translate(${ox}px,${oy}px) scale(${k})`;
   $("title").innerHTML=L.title.map(t=>`<span aria-hidden="true">${t}</span>`).join("<br>");
   $("title").style.cssText=`top:${L.ty}px;font-size:${L.fs}px`;
