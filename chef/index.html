@@ -345,7 +345,7 @@ async function paint(i,ph){
   c.save();rr(...P,44);c.clip();c.drawImage(dish,P[0],P[1],P[2],P[3]);c.restore();
   glow("transparent",0);rr(...P,44);c.strokeStyle="#F6CF7E";c.lineWidth=5;c.stroke();
   // бумажная карточка, заходит на фото
-  c.font="800 72px Manrope";let L=wrap(c,R.n,760),fs=72;while(L.length>2&&fs>52){fs-=4;c.font=`800 ${fs}px Manrope`;L=wrap(c,R.n,780)}
+  c.font="800 72px Manrope";const N=nb(R.n);let L=wrap(c,N,760),fs=72;while(L.length>2&&fs>52){fs-=4;c.font=`800 ${fs}px Manrope`;L=wrap(c,N,780)}
   const H=86+60+L.length*fs*1.12+30+56+44,Y=1050;
   c.save();c.translate(540,Y+H/2);c.rotate(-1.4*Math.PI/180);
   const g=c.createLinearGradient(0,-H/2,0,H/2);g.addColorStop(0,"#FFF8E6");g.addColorStop(1,"#F3DDB0");
