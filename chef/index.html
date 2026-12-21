@@ -30,6 +30,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .8s}
 #snow.off{opacity:0}
 #view{position:fixed;inset:0;overflow:hidden}
+#room,#view{transition:transform 1.3s cubic-bezier(.4,0,.2,1)}
+body.zoom #room,body.zoom #view{transform:scale(var(--z,1.14))}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden}
 #stage.ready{visibility:visible}
 #stage>*{position:absolute}
@@ -184,7 +186,7 @@ function layout(){
   // на маленьком экране кнопки не мельче пальца
   const fz=Math.max(tall?30:24,15/k);for(const b of document.querySelectorAll('.cat'))b.style.cssText=`font-size:${fz}px;height:${fz*2.2}px;padding:0 ${fz*.95}px ${fz*.1}px;border-radius:${fz*1.2}px`;
   const gz=Math.max(tall?50:44,19/k),g=$("go");g.style.fontSize=gz+'px';g.style.height=gz*1.85+'px';g.style.padding=`0 ${gz*1.1}px ${gz*.1}px`;
-  const c=$("cats");c.style.width=L.cw+"px";c.style.left=(L.w-L.cw)/2+"px";c.style.top=ty+t.offsetHeight+(tall?18:10)+"px";
+  const c=$("cats");c.style.width=L.cw+"px";c.style.left=(L.w-L.cw)/2+"px";c.style.top=ty+t.offsetHeight+(tall?48:52)+"px";
   // кнопка у нижнего края, над иконками снега и звука
   const sideH=tall?(W<700?48:60)+Math.max(12,H*.016)+12:short?0:20;
   const gTop=(H-sideH)/k-g.offsetHeight-(tall?18:short?12:40);
@@ -279,7 +281,7 @@ async function reveal(){
   const g=$("go"),slow=setTimeout(()=>{g.dataset.wait="";g.textContent="Загружаю…"},250);
   await Promise.race([rest,wait(15000)]);clearTimeout(slow);delete g.dataset.wait;g.textContent="Найти рецепт";
   closeCard();
-  $("cats").classList.add("hide");g.classList.add("hide");
+  $("cats").classList.add("hide");g.classList.add("hide");zoomIn();
   now=pick();fill(now);
   if(clips.reveal){
     play("reveal",idle,160);rattle();
@@ -288,8 +290,14 @@ async function reveal(){
   }else await wait(REVEAL_AT*1000);
   sparkle();openCard();chime();busy=false;
 }
+function zoomIn(){
+  if(calm)return;const r=chef.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.5;
+  for(const e of[$("room"),$("view")])e.style.transformOrigin=`${x}px ${y}px`;
+  document.body.style.setProperty("--z",innerWidth/innerHeight<.8?1.12:1.16);document.body.classList.add("zoom");
+}
+const zoomOut=()=>document.body.classList.remove("zoom");
 function openCard(){$("card").classList.add("open");$("card").setAttribute("aria-hidden","false");setTimeout(()=>$("close").focus({preventScroll:true}),500)}
-function closeCard(){if(!$("card").classList.contains("open"))return;$("card").classList.remove("open");$("card").setAttribute("aria-hidden","true");$("cats").classList.remove("hide");$("go").classList.remove("hide")}
+function closeCard(){if(!$("card").classList.contains("open"))return;zoomOut();$("card").classList.remove("open");$("card").setAttribute("aria-hidden","true");$("cats").classList.remove("hide");$("go").classList.remove("hide")}
 $("go").onclick=$("hit").onclick=reveal;
 $("again").onclick=()=>{closeCard();setTimeout(reveal,350)};
 $("close").onclick=()=>{closeCard();$("go").focus({preventScroll:true})};
